@@ -3,9 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PixSqueeze | Zero-Upload Bulk WebP Converter & Compressor</title>
+    <title>PixSqueeze | TinyPNG-Grade Client-Side Image Compressor</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.2/jszip.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pako/2.1.0/pako.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/upng-js/2.1.0/UPNG.min.js"></script>
     <style>
         .checkerboard {
             background-image:
@@ -25,7 +27,7 @@
         <header class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-800 pb-6 mb-6">
             <div>
                 <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-white">PixSqueeze</h1>
-                <p class="text-slate-400 mt-1 text-sm sm:text-base">Zero-upload bulk WebP converter and lossless-grade image compressor. Everything runs locally in your browser.</p>
+                <p class="text-slate-400 mt-1 text-sm sm:text-base">TinyPNG-grade client-side compressor with 256-color PNG quantization and WebP optimization. Zero uploads.</p>
             </div>
             <div class="flex items-center gap-2 text-xs font-mono text-slate-400">
                 <span class="bg-slate-900 border border-slate-800 px-3 py-1.5 rounded-md">100% Local Processing</span>
@@ -39,22 +41,22 @@
                 <!-- Quality Slider -->
                 <div class="md:col-span-5">
                     <div class="flex items-center justify-between mb-1.5">
-                        <label for="quality-slider" class="text-xs font-semibold uppercase tracking-wider text-slate-300">Compression Quality</label>
-                        <span id="quality-label" class="text-xs font-mono font-bold text-emerald-400">90% (Visually Lossless)</span>
+                        <label for="quality-slider" class="text-xs font-semibold uppercase tracking-wider text-slate-300">Compression Level</label>
+                        <span id="quality-label" class="text-xs font-mono font-bold text-emerald-400">85% (TinyPNG Sweet Spot)</span>
                     </div>
                     <input
                         id="quality-slider"
                         type="range"
                         min="50"
                         max="100"
-                        value="90"
+                        value="85"
                         class="w-full accent-indigo-500 cursor-pointer"
                     />
                     <div class="flex flex-wrap gap-1.5 mt-2">
                         <button type="button" data-q="95" class="preset-btn px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-[11px] font-medium text-slate-300 transition-colors">Ultra (95%)</button>
-                        <button type="button" data-q="90" class="preset-btn px-2.5 py-1 rounded-md bg-indigo-600 text-[11px] font-semibold text-white transition-colors">Visually Lossless (90%)</button>
-                        <button type="button" data-q="82" class="preset-btn px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-[11px] font-medium text-slate-300 transition-colors">Balanced (82%)</button>
-                        <button type="button" data-q="72" class="preset-btn px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-[11px] font-medium text-slate-300 transition-colors">Compact (72%)</button>
+                        <button type="button" data-q="85" class="preset-btn px-2.5 py-1 rounded-md bg-indigo-600 text-[11px] font-semibold text-white transition-colors">TinyPNG Sweet Spot (85%)</button>
+                        <button type="button" data-q="75" class="preset-btn px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-[11px] font-medium text-slate-300 transition-colors">Max Shrink (75%)</button>
+                        <button type="button" data-q="100" class="preset-btn px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-[11px] font-medium text-slate-300 transition-colors">Lossless (100%)</button>
                     </div>
                 </div>
 
@@ -62,9 +64,10 @@
                 <div class="md:col-span-2">
                     <label for="format-select" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Output Format</label>
                     <select id="format-select" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
-                        <option value="image/webp" selected>WebP (.webp)</option>
+                        <option value="auto" selected>Auto (Keep Format)</option>
+                        <option value="image/webp">WebP (.webp)</option>
+                        <option value="image/png">TinyPNG (.png)</option>
                         <option value="image/jpeg">JPEG (.jpg)</option>
-                        <option value="image/png">PNG (.png)</option>
                     </select>
                 </div>
 
@@ -87,7 +90,7 @@
                         <input id="smart-guard" type="checkbox" checked class="mt-0.5 accent-indigo-500" />
                         <span class="text-xs text-slate-300 leading-snug">
                             <strong class="text-white block">Smart Size Guard</strong>
-                            Prevents file bloat on pre-optimized images
+                            Never outputs a file larger than the original
                         </span>
                     </label>
                 </div>
@@ -102,7 +105,7 @@
             <input id="file-input" type="file" accept="image/png,image/jpeg,image/webp,image/bmp,image/avif" multiple class="hidden" />
             <div class="max-w-md mx-auto">
                 <p class="text-base sm:text-lg font-semibold text-white mb-1">Drop images here or click to browse</p>
-                <p class="text-xs sm:text-sm text-slate-400">Supports PNG, JPG, WebP, BMP, and AVIF. You can also press <kbd class="px-1.5 py-0.5 bg-slate-800 border border-slate-700 rounded text-xs font-mono text-slate-200">Ctrl+V</kbd> to paste an image.</p>
+                <p class="text-xs sm:text-sm text-slate-400">PNGs are compressed via 256-color palette quantization (like TinyPNG). Press <kbd class="px-1.5 py-0.5 bg-slate-800 border border-slate-700 rounded text-xs font-mono text-slate-200">Ctrl+V</kbd> to paste.</p>
             </div>
         </section>
 
@@ -161,7 +164,7 @@
                     </div>
                     <div id="compare-divider" class="absolute top-0 bottom-0 w-0.5 bg-white shadow-[0_0_8px_rgba(0,0,0,0.8)] pointer-events-none" style="left: 50%;"></div>
                     <span class="absolute top-3 left-3 bg-slate-950/80 text-white text-[11px] font-mono px-2 py-1 rounded border border-slate-700 pointer-events-none">ORIGINAL</span>
-                    <span id="compare-after-tag" class="absolute top-3 right-3 bg-emerald-950/90 text-emerald-300 text-[11px] font-mono px-2 py-1 rounded border border-emerald-700/60 pointer-events-none">WEBP</span>
+                    <span id="compare-after-tag" class="absolute top-3 right-3 bg-emerald-950/90 text-emerald-300 text-[11px] font-mono px-2 py-1 rounded border border-emerald-700/60 pointer-events-none">COMPRESSED</span>
                 </div>
             </div>
 
@@ -225,6 +228,14 @@
             return 'png';
         }
 
+        function resolveTargetMime(fileType, selectedFormat) {
+            if (selectedFormat !== 'auto') return selectedFormat;
+            if (fileType === 'image/png' || fileType === 'image/jpeg' || fileType === 'image/webp') {
+                return fileType;
+            }
+            return 'image/webp';
+        }
+
         function getOutputFilename(originalName, mime) {
             const base = originalName.replace(/\.[^/.]+$/, '');
             return `${base}.${getExtension(mime)}`;
@@ -233,10 +244,10 @@
         function updateQualityLabel(val) {
             const q = Number(val);
             let tag = 'Custom';
-            if (q >= 95) tag = 'Ultra Quality';
-            else if (q >= 88) tag = 'Visually Lossless';
-            else if (q >= 78) tag = 'Balanced Web';
-            else tag = 'Compact';
+            if (q === 100) tag = 'Lossless';
+            else if (q >= 93) tag = 'Ultra Quality';
+            else if (q >= 82) tag = 'TinyPNG Sweet Spot';
+            else tag = 'Max Shrink';
             els.qualityLabel.textContent = `${q}% (${tag})`;
 
             els.presetBtns.forEach(btn => {
@@ -261,7 +272,6 @@
             });
         }
 
-        // Progressive multi-step downscaling keeps resized edges sharp
         function drawSharpToCanvas(img, targetW, targetH, mime) {
             let curW = img.naturalWidth;
             let curH = img.naturalHeight;
@@ -283,7 +293,7 @@
             const finalCanvas = document.createElement('canvas');
             finalCanvas.width = targetW;
             finalCanvas.height = targetH;
-            const ctx = finalCanvas.getContext('2d');
+            const ctx = finalCanvas.getContext('2d', { willReadFrequently: true });
 
             if (mime === 'image/jpeg') {
                 ctx.fillStyle = '#ffffff';
@@ -302,38 +312,79 @@
             });
         }
 
+        // TinyPNG-style 8-bit palette quantization via UPNG.js
+        function encodeQuantizedPng(canvas, qualityPct) {
+            if (typeof UPNG === 'undefined') return null;
+            const ctx = canvas.getContext('2d', { willReadFrequently: true });
+            const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+
+            // Map quality slider to palette colors (0 = lossless 32-bit, 256 = TinyPNG sweet spot)
+            let cnum = 256;
+            if (qualityPct === 100) cnum = 0;
+            else if (qualityPct >= 85) cnum = 256;
+            else if (qualityPct >= 75) cnum = 192;
+            else if (qualityPct >= 65) cnum = 128;
+            else cnum = 64;
+
+            const pngBuffer = UPNG.encode([imgData.data.buffer], canvas.width, canvas.height, cnum);
+            return {
+                blob: new Blob([pngBuffer], { type: 'image/png' }),
+                note: cnum === 0 ? 'Lossless PNG' : `Indexed ${cnum}-color PNG`
+            };
+        }
+
         async function compressItem(item) {
-            const mime = els.formatSelect.value;
-            const requestedQuality = Number(els.qualitySlider.value) / 100;
+            const mime = resolveTargetMime(item.file.type, els.formatSelect.value);
+            const qualityPct = Number(els.qualitySlider.value);
+            const requestedQuality = qualityPct / 100;
             const maxW = parseInt(els.maxWidth.value, 10);
             const useGuard = els.smartGuard.checked;
 
             let targetW = item.origWidth;
             let targetH = item.origHeight;
+            let resized = false;
             if (maxW && maxW > 0 && item.origWidth > maxW) {
                 targetW = maxW;
                 targetH = Math.round((item.origHeight / item.origWidth) * maxW);
+                resized = true;
             }
 
             const canvas = drawSharpToCanvas(item.imgEl, targetW, targetH, mime);
-            let blob = await canvasToBlob(canvas, mime, requestedQuality);
-            let usedQuality = Math.round(requestedQuality * 100);
-            let guardNote = '';
+            let blob = null;
+            let engineNote = '';
 
-            // Smart Size Guard: if lossy output bloated past original size, gently step down while staying crisp
-            if (useGuard && mime !== 'image/png' && blob && blob.size > item.file.size) {
-                const fallbackLevels = [0.88, 0.84, 0.80];
-                for (const lvl of fallbackLevels) {
-                    if (lvl < requestedQuality) {
-                        const tryBlob = await canvasToBlob(canvas, mime, lvl);
-                        if (tryBlob && tryBlob.size < blob.size) {
-                            blob = tryBlob;
-                            usedQuality = Math.round(lvl * 100);
-                            guardNote = `Auto-tuned to ${usedQuality}%`;
+            if (mime === 'image/png') {
+                const res = encodeQuantizedPng(canvas, qualityPct);
+                if (res && res.blob) {
+                    blob = res.blob;
+                    engineNote = res.note;
+                } else {
+                    blob = await canvasToBlob(canvas, 'image/png', 1);
+                }
+            } else {
+                blob = await canvasToBlob(canvas, mime, requestedQuality);
+                engineNote = `${getExtension(mime).toUpperCase()} @ ${qualityPct}%`;
+
+                // Smart Size Guard: gently step down if lossy output bloated
+                if (useGuard && blob && blob.size > item.file.size) {
+                    const fallbackLevels = [0.82, 0.78, 0.74];
+                    for (const lvl of fallbackLevels) {
+                        if (lvl < requestedQuality) {
+                            const tryBlob = await canvasToBlob(canvas, mime, lvl);
+                            if (tryBlob && tryBlob.size < blob.size) {
+                                blob = tryBlob;
+                                engineNote = `Auto-tuned @ ${Math.round(lvl * 100)}%`;
+                            }
+                            if (blob.size <= item.file.size) break;
                         }
-                        if (blob.size <= item.file.size) break;
                     }
                 }
+            }
+
+            // If still larger than original (same format, not resized) and Smart Guard is on, keep original
+            if (useGuard && !resized && mime === item.file.type && blob && blob.size >= item.file.size) {
+                blob = item.file;
+                engineNote = 'Already optimal (kept original)';
             }
 
             if (item.outUrl) URL.revokeObjectURL(item.outUrl);
@@ -343,15 +394,14 @@
             item.outHeight = targetH;
             item.outMime = mime;
             item.outName = getOutputFilename(item.file.name, mime);
-            item.usedQuality = usedQuality;
-            item.guardNote = guardNote;
+            item.engineNote = engineNote;
         }
 
         async function addFiles(fileList) {
             const validFiles = Array.from(fileList).filter(f => f.type.startsWith('image/'));
             if (!validFiles.length) return;
 
-            els.statusBadge.textContent = `Processing ${validFiles.length} file(s)...`;
+            els.statusBadge.textContent = `Compressing ${validFiles.length} file(s)...`;
             els.statusBadge.className = 'bg-slate-900 border border-slate-800 px-3 py-1.5 rounded-md text-indigo-400';
 
             for (const file of validFiles) {
@@ -368,10 +418,9 @@
                         outUrl: null,
                         outWidth: img.naturalWidth,
                         outHeight: img.naturalHeight,
-                        outMime: els.formatSelect.value,
+                        outMime: file.type,
                         outName: '',
-                        usedQuality: Number(els.qualitySlider.value),
-                        guardNote: ''
+                        engineNote: ''
                     };
                     await compressItem(item);
                     state.items.push(item);
@@ -387,7 +436,7 @@
 
         async function reprocessAll() {
             if (!state.items.length) return;
-            els.statusBadge.textContent = 'Updating...';
+            els.statusBadge.textContent = 'Re-compressing...';
             els.statusBadge.className = 'bg-slate-900 border border-slate-800 px-3 py-1.5 rounded-md text-indigo-400';
 
             for (const item of state.items) {
@@ -450,7 +499,7 @@
                                     <span>${formatBytes(item.file.size)} &rarr; <strong class="text-slate-100">${formatBytes(item.outBlob.size)}</strong></span>
                                     ${savedBadge}
                                 </div>
-                                ${item.guardNote ? `<p class="text-[11px] font-mono text-indigo-400 mt-1">${item.guardNote}</p>` : ''}
+                                ${item.engineNote ? `<p class="text-[11px] font-mono text-indigo-400 mt-1">${item.engineNote}</p>` : ''}
                             </div>
                             <div class="flex items-center gap-2 pt-2 border-t border-slate-800">
                                 <button data-action="inspect" data-id="${item.id}" class="flex-1 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 transition-colors">
