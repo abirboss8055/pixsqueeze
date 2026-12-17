@@ -9,40 +9,68 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pako/2.1.0/pako.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/upng-js/2.1.0/UPNG.min.js"></script>
     <style>
+        :root {
+            --bg-main: #2B2D31;
+            --bg-card: #232529;
+            --bg-input: #1E2024;
+            --border-subtle: #383A40;
+            --text-silver: #D9DADC;
+            --text-muted: #94969C;
+            --accent-yellow: #FFC93C;
+            --accent-yellow-hover: #FFD566;
+        }
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-silver);
+        }
         .checkerboard {
             background-image:
-                linear-gradient(45deg, #1e293b 25%, transparent 25%),
-                linear-gradient(-45deg, #1e293b 25%, transparent 25%),
-                linear-gradient(45deg, transparent 75%, #1e293b 75%),
-                linear-gradient(-45deg, transparent 75%, #1e293b 75%);
+                linear-gradient(45deg, #2B2D31 25%, transparent 25%),
+                linear-gradient(-45deg, #2B2D31 25%, transparent 25%),
+                linear-gradient(45deg, transparent 75%, #2B2D31 75%),
+                linear-gradient(-45deg, transparent 75%, #2B2D31 75%);
             background-size: 16px 16px;
             background-position: 0 0, 0 8px, 8px -8px, -8px 0;
-            background-color: #0f172a;
+            background-color: #1E2024;
+        }
+        input[type="range"] {
+            accent-color: #FFC93C;
+        }
+        input[type="checkbox"] {
+            accent-color: #FFC93C;
         }
     </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased">
+<body class="min-h-screen font-sans antialiased selection:bg-[#FFC93C] selection:text-[#2B2D31]">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8">
         <!-- Header -->
-        <header class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-800 pb-6 mb-6">
+        <header class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#383A40] pb-6 mb-6">
             <div>
-                <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-white">PixSqueeze</h1>
-                <p class="text-slate-400 mt-1 text-sm sm:text-base">TinyPNG-grade client-side compressor with 256-color PNG quantization and WebP optimization. Zero uploads.</p>
+                <div class="inline-flex items-center gap-2 bg-[#232529] border border-[#383A40] rounded-full px-3 py-1 mb-3">
+                    <span class="bg-[#D9DADC] text-[#2B2D31] text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full">LOCAL</span>
+                    <span class="text-xs text-[#D9DADC]">Zero uploads &middot; 256-color PNG quantization &amp; WebP</span>
+                </div>
+                <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
+                    Pix<span class="bg-[#FFC93C] text-[#2B2D31] px-2 py-0.5 rounded-md ml-0.5">Squeeze</span>
+                </h1>
+                <p class="text-[#94969C] mt-2 text-sm sm:text-base">
+                    Shrink PNG, JPG, and WebP file sizes dramatically while keeping visual quality intact.
+                </p>
             </div>
-            <div class="flex items-center gap-2 text-xs font-mono text-slate-400">
-                <span class="bg-slate-900 border border-slate-800 px-3 py-1.5 rounded-md">100% Local Processing</span>
-                <span id="status-badge" class="bg-slate-900 border border-slate-800 px-3 py-1.5 rounded-md text-emerald-400">Ready</span>
+            <div class="flex items-center gap-2 text-xs font-mono">
+                <span class="bg-[#232529] border border-[#383A40] text-[#D9DADC] px-3 py-1.5 rounded-md">100% Client-Side</span>
+                <span id="status-badge" class="bg-[#232529] border border-[#383A40] px-3 py-1.5 rounded-md text-[#FFC93C] font-semibold">Ready</span>
             </div>
         </header>
 
         <!-- Controls Panel -->
-        <section class="bg-slate-900/80 border border-slate-800 rounded-xl p-5 mb-6 space-y-5">
+        <section class="bg-[#232529] border border-[#383A40] rounded-xl p-5 mb-6 space-y-5">
             <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-end">
                 <!-- Quality Slider -->
                 <div class="md:col-span-5">
                     <div class="flex items-center justify-between mb-1.5">
-                        <label for="quality-slider" class="text-xs font-semibold uppercase tracking-wider text-slate-300">Compression Level</label>
-                        <span id="quality-label" class="text-xs font-mono font-bold text-emerald-400">85% (TinyPNG Sweet Spot)</span>
+                        <label for="quality-slider" class="text-xs font-semibold uppercase tracking-wider text-[#D9DADC]">Compression Level</label>
+                        <span id="quality-label" class="text-xs font-mono font-bold text-[#FFC93C]">85% (TinyPNG Sweet Spot)</span>
                     </div>
                     <input
                         id="quality-slider"
@@ -50,20 +78,20 @@
                         min="50"
                         max="100"
                         value="85"
-                        class="w-full accent-indigo-500 cursor-pointer"
+                        class="w-full cursor-pointer"
                     />
                     <div class="flex flex-wrap gap-1.5 mt-2">
-                        <button type="button" data-q="95" class="preset-btn px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-[11px] font-medium text-slate-300 transition-colors">Ultra (95%)</button>
-                        <button type="button" data-q="85" class="preset-btn px-2.5 py-1 rounded-md bg-indigo-600 text-[11px] font-semibold text-white transition-colors">TinyPNG Sweet Spot (85%)</button>
-                        <button type="button" data-q="75" class="preset-btn px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-[11px] font-medium text-slate-300 transition-colors">Max Shrink (75%)</button>
-                        <button type="button" data-q="100" class="preset-btn px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-[11px] font-medium text-slate-300 transition-colors">Lossless (100%)</button>
+                        <button type="button" data-q="95" class="preset-btn px-2.5 py-1 rounded-md bg-[#2B2D31] hover:bg-[#383A40] border border-[#383A40] text-[11px] font-medium text-[#D9DADC] transition-colors">Ultra (95%)</button>
+                        <button type="button" data-q="85" class="preset-btn px-2.5 py-1 rounded-md bg-[#FFC93C] text-[11px] font-bold text-[#2B2D31] transition-colors">TinyPNG Sweet Spot (85%)</button>
+                        <button type="button" data-q="75" class="preset-btn px-2.5 py-1 rounded-md bg-[#2B2D31] hover:bg-[#383A40] border border-[#383A40] text-[11px] font-medium text-[#D9DADC] transition-colors">Max Shrink (75%)</button>
+                        <button type="button" data-q="100" class="preset-btn px-2.5 py-1 rounded-md bg-[#2B2D31] hover:bg-[#383A40] border border-[#383A40] text-[11px] font-medium text-[#D9DADC] transition-colors">Lossless (100%)</button>
                     </div>
                 </div>
 
                 <!-- Output Format -->
                 <div class="md:col-span-2">
-                    <label for="format-select" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Output Format</label>
-                    <select id="format-select" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                    <label for="format-select" class="block text-xs font-semibold uppercase tracking-wider text-[#D9DADC] mb-1.5">Output Format</label>
+                    <select id="format-select" class="w-full bg-[#1E2024] border border-[#383A40] rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-[#FFC93C]">
                         <option value="auto" selected>Auto (Keep Format)</option>
                         <option value="image/webp">WebP (.webp)</option>
                         <option value="image/png">TinyPNG (.png)</option>
@@ -73,22 +101,22 @@
 
                 <!-- Max Width -->
                 <div class="md:col-span-2">
-                    <label for="max-width" class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">Max Width (px)</label>
+                    <label for="max-width" class="block text-xs font-semibold uppercase tracking-wider text-[#D9DADC] mb-1.5">Max Width (px)</label>
                     <input
                         id="max-width"
                         type="number"
                         min="100"
                         max="8000"
                         placeholder="Original"
-                        class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500"
+                        class="w-full bg-[#1E2024] border border-[#383A40] rounded-lg px-3 py-2 text-sm text-white placeholder-[#94969C] focus:outline-none focus:border-[#FFC93C]"
                     />
                 </div>
 
                 <!-- Smart Size Guard -->
                 <div class="md:col-span-3 flex flex-col justify-end">
-                    <label class="flex items-start gap-2.5 cursor-pointer bg-slate-950 border border-slate-800 rounded-lg px-3 py-2">
-                        <input id="smart-guard" type="checkbox" checked class="mt-0.5 accent-indigo-500" />
-                        <span class="text-xs text-slate-300 leading-snug">
+                    <label class="flex items-start gap-2.5 cursor-pointer bg-[#1E2024] border border-[#383A40] rounded-lg px-3 py-2">
+                        <input id="smart-guard" type="checkbox" checked class="mt-0.5" />
+                        <span class="text-xs text-[#94969C] leading-snug">
                             <strong class="text-white block">Smart Size Guard</strong>
                             Never outputs a file larger than the original
                         </span>
@@ -100,40 +128,44 @@
         <!-- Drop Zone -->
         <section
             id="drop-zone"
-            class="border-2 border-dashed border-slate-800 hover:border-indigo-500 bg-slate-900/40 rounded-2xl p-8 sm:p-10 text-center transition-colors cursor-pointer mb-6"
+            class="border-2 border-dashed border-[#383A40] hover:border-[#FFC93C] bg-[#232529]/70 rounded-2xl p-8 sm:p-10 text-center transition-colors cursor-pointer mb-6"
         >
             <input id="file-input" type="file" accept="image/png,image/jpeg,image/webp,image/bmp,image/avif" multiple class="hidden" />
             <div class="max-w-md mx-auto">
-                <p class="text-base sm:text-lg font-semibold text-white mb-1">Drop images here or click to browse</p>
-                <p class="text-xs sm:text-sm text-slate-400">PNGs are compressed via 256-color palette quantization (like TinyPNG). Press <kbd class="px-1.5 py-0.5 bg-slate-800 border border-slate-700 rounded text-xs font-mono text-slate-200">Ctrl+V</kbd> to paste.</p>
+                <p class="text-base sm:text-lg font-bold text-white mb-1">Drop images here or click to browse</p>
+                <p class="text-xs sm:text-sm text-[#94969C]">
+                    PNGs are compressed via 256-color palette quantization (like TinyPNG). Press
+                    <kbd class="px-1.5 py-0.5 bg-[#1E2024] border border-[#383A40] rounded text-xs font-mono text-[#FFC93C]">Ctrl+V</kbd>
+                    to paste.
+                </p>
             </div>
         </section>
 
         <!-- Summary & Bulk Actions Bar -->
-        <section id="summary-bar" class="hidden flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-900/90 border border-slate-800 rounded-xl px-5 py-4 mb-6">
+        <section id="summary-bar" class="hidden flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#232529] border border-[#383A40] rounded-xl px-5 py-4 mb-6">
             <div class="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs sm:text-sm">
                 <div>
-                    <span class="text-slate-400">Files:</span>
-                    <span id="stat-count" class="font-mono font-semibold text-white ml-1">0</span>
+                    <span class="text-[#94969C]">Files:</span>
+                    <span id="stat-count" class="font-mono font-bold text-white ml-1">0</span>
                 </div>
                 <div>
-                    <span class="text-slate-400">Original:</span>
-                    <span id="stat-orig" class="font-mono font-semibold text-slate-200 ml-1">0 KB</span>
+                    <span class="text-[#94969C]">Original:</span>
+                    <span id="stat-orig" class="font-mono font-semibold text-[#D9DADC] ml-1">0 KB</span>
                 </div>
                 <div>
-                    <span class="text-slate-400">Compressed:</span>
-                    <span id="stat-new" class="font-mono font-semibold text-emerald-400 ml-1">0 KB</span>
+                    <span class="text-[#94969C]">Compressed:</span>
+                    <span id="stat-new" class="font-mono font-bold text-white ml-1">0 KB</span>
                 </div>
                 <div>
-                    <span class="text-slate-400">Saved:</span>
-                    <span id="stat-saved" class="font-mono font-bold text-emerald-400 ml-1">0%</span>
+                    <span class="text-[#94969C]">Saved:</span>
+                    <span id="stat-saved" class="font-mono font-bold text-[#FFC93C] ml-1">0%</span>
                 </div>
             </div>
             <div class="flex items-center gap-2">
-                <button id="btn-download-zip" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white transition-colors">
+                <button id="btn-download-zip" class="px-4 py-2 rounded-lg bg-[#FFC93C] hover:bg-[#FFD566] text-xs font-bold text-[#2B2D31] transition-colors">
                     Download All (.zip)
                 </button>
-                <button id="btn-clear-all" class="px-3.5 py-2 rounded-lg bg-slate-950 hover:bg-rose-950/60 border border-slate-800 text-xs font-medium text-rose-400 transition-colors">
+                <button id="btn-clear-all" class="px-3.5 py-2 rounded-lg bg-[#1E2024] hover:bg-[#383A40] border border-[#383A40] text-xs font-medium text-[#D9DADC] transition-colors">
                     Clear All
                 </button>
             </div>
@@ -144,34 +176,34 @@
     </div>
 
     <!-- Before / After Split Inspector Modal -->
-    <div id="compare-modal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-5xl w-full overflow-hidden flex flex-col max-h-[92vh]">
-            <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-800">
+    <div id="compare-modal" class="hidden fixed inset-0 z-50 bg-[#1E2024]/90 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-[#232529] border border-[#383A40] rounded-2xl max-w-5xl w-full overflow-hidden flex flex-col max-h-[92vh]">
+            <div class="flex items-center justify-between px-5 py-3.5 border-b border-[#383A40]">
                 <div>
-                    <h2 id="modal-title" class="text-sm font-semibold text-white truncate max-w-md">Compare Quality</h2>
-                    <p id="modal-meta" class="text-xs font-mono text-slate-400"></p>
+                    <h2 id="modal-title" class="text-sm font-bold text-white truncate max-w-md">Compare Quality</h2>
+                    <p id="modal-meta" class="text-xs font-mono text-[#94969C]"></p>
                 </div>
-                <button id="btn-close-modal" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition-colors">
+                <button id="btn-close-modal" class="px-3 py-1.5 rounded-lg bg-[#2B2D31] hover:bg-[#383A40] border border-[#383A40] text-xs font-semibold text-[#D9DADC] transition-colors">
                     Close (Esc)
                 </button>
             </div>
 
             <div class="p-4 overflow-auto flex-1 flex items-center justify-center checkerboard">
-                <div id="compare-stage" class="relative inline-block select-none overflow-hidden rounded-lg border border-slate-700 max-w-full">
+                <div id="compare-stage" class="relative inline-block select-none overflow-hidden rounded-lg border border-[#383A40] max-w-full">
                     <img id="compare-after" src="" alt="Compressed" class="block max-h-[65vh] w-auto object-contain" />
                     <div id="compare-before-wrap" class="absolute inset-0 overflow-hidden" style="clip-path: inset(0 50% 0 0);">
                         <img id="compare-before" src="" alt="Original" class="block w-full h-full object-contain" />
                     </div>
-                    <div id="compare-divider" class="absolute top-0 bottom-0 w-0.5 bg-white shadow-[0_0_8px_rgba(0,0,0,0.8)] pointer-events-none" style="left: 50%;"></div>
-                    <span class="absolute top-3 left-3 bg-slate-950/80 text-white text-[11px] font-mono px-2 py-1 rounded border border-slate-700 pointer-events-none">ORIGINAL</span>
-                    <span id="compare-after-tag" class="absolute top-3 right-3 bg-emerald-950/90 text-emerald-300 text-[11px] font-mono px-2 py-1 rounded border border-emerald-700/60 pointer-events-none">COMPRESSED</span>
+                    <div id="compare-divider" class="absolute top-0 bottom-0 w-0.5 bg-[#FFC93C] shadow-[0_0_8px_rgba(0,0,0,0.85)] pointer-events-none" style="left: 50%;"></div>
+                    <span class="absolute top-3 left-3 bg-[#1E2024]/90 text-[#D9DADC] text-[11px] font-mono px-2 py-1 rounded border border-[#383A40] pointer-events-none">ORIGINAL</span>
+                    <span id="compare-after-tag" class="absolute top-3 right-3 bg-[#FFC93C] text-[#2B2D31] text-[11px] font-mono font-bold px-2 py-1 rounded pointer-events-none">COMPRESSED</span>
                 </div>
             </div>
 
-            <div class="px-5 py-3 border-t border-slate-800 bg-slate-950/60 flex items-center gap-4">
-                <span class="text-xs font-mono text-slate-400 shrink-0">Original</span>
-                <input id="compare-slider" type="range" min="0" max="100" value="50" class="w-full accent-indigo-500 cursor-ew-resize" />
-                <span class="text-xs font-mono text-emerald-400 shrink-0">Compressed</span>
+            <div class="px-5 py-3 border-t border-[#383A40] bg-[#1E2024] flex items-center gap-4">
+                <span class="text-xs font-mono text-[#94969C] shrink-0">Original</span>
+                <input id="compare-slider" type="range" min="0" max="100" value="50" class="w-full cursor-ew-resize" />
+                <span class="text-xs font-mono font-semibold text-[#FFC93C] shrink-0">Compressed</span>
             </div>
         </div>
     </div>
@@ -252,9 +284,9 @@
 
             els.presetBtns.forEach(btn => {
                 if (Number(btn.dataset.q) === q) {
-                    btn.className = 'preset-btn px-2.5 py-1 rounded-md bg-indigo-600 text-[11px] font-semibold text-white transition-colors';
+                    btn.className = 'preset-btn px-2.5 py-1 rounded-md bg-[#FFC93C] text-[11px] font-bold text-[#2B2D31] transition-colors';
                 } else {
-                    btn.className = 'preset-btn px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-[11px] font-medium text-slate-300 transition-colors';
+                    btn.className = 'preset-btn px-2.5 py-1 rounded-md bg-[#2B2D31] hover:bg-[#383A40] border border-[#383A40] text-[11px] font-medium text-[#D9DADC] transition-colors';
                 }
             });
         }
@@ -312,13 +344,11 @@
             });
         }
 
-        // TinyPNG-style 8-bit palette quantization via UPNG.js
         function encodeQuantizedPng(canvas, qualityPct) {
             if (typeof UPNG === 'undefined') return null;
             const ctx = canvas.getContext('2d', { willReadFrequently: true });
             const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
 
-            // Map quality slider to palette colors (0 = lossless 32-bit, 256 = TinyPNG sweet spot)
             let cnum = 256;
             if (qualityPct === 100) cnum = 0;
             else if (qualityPct >= 85) cnum = 256;
@@ -365,7 +395,6 @@
                 blob = await canvasToBlob(canvas, mime, requestedQuality);
                 engineNote = `${getExtension(mime).toUpperCase()} @ ${qualityPct}%`;
 
-                // Smart Size Guard: gently step down if lossy output bloated
                 if (useGuard && blob && blob.size > item.file.size) {
                     const fallbackLevels = [0.82, 0.78, 0.74];
                     for (const lvl of fallbackLevels) {
@@ -381,7 +410,6 @@
                 }
             }
 
-            // If still larger than original (same format, not resized) and Smart Guard is on, keep original
             if (useGuard && !resized && mime === item.file.type && blob && blob.size >= item.file.size) {
                 blob = item.file;
                 engineNote = 'Already optimal (kept original)';
@@ -402,7 +430,7 @@
             if (!validFiles.length) return;
 
             els.statusBadge.textContent = `Compressing ${validFiles.length} file(s)...`;
-            els.statusBadge.className = 'bg-slate-900 border border-slate-800 px-3 py-1.5 rounded-md text-indigo-400';
+            els.statusBadge.className = 'bg-[#FFC93C] text-[#2B2D31] px-3 py-1.5 rounded-md font-bold';
 
             for (const file of validFiles) {
                 try {
@@ -431,13 +459,13 @@
             }
 
             els.statusBadge.textContent = 'Done';
-            els.statusBadge.className = 'bg-slate-900 border border-slate-800 px-3 py-1.5 rounded-md text-emerald-400';
+            els.statusBadge.className = 'bg-[#232529] border border-[#383A40] px-3 py-1.5 rounded-md text-[#FFC93C] font-semibold';
         }
 
         async function reprocessAll() {
             if (!state.items.length) return;
             els.statusBadge.textContent = 'Re-compressing...';
-            els.statusBadge.className = 'bg-slate-900 border border-slate-800 px-3 py-1.5 rounded-md text-indigo-400';
+            els.statusBadge.className = 'bg-[#FFC93C] text-[#2B2D31] px-3 py-1.5 rounded-md font-bold';
 
             for (const item of state.items) {
                 await compressItem(item);
@@ -445,7 +473,7 @@
             renderAll();
 
             els.statusBadge.textContent = 'Done';
-            els.statusBadge.className = 'bg-slate-900 border border-slate-800 px-3 py-1.5 rounded-md text-emerald-400';
+            els.statusBadge.className = 'bg-[#232529] border border-[#383A40] px-3 py-1.5 rounded-md text-[#FFC93C] font-semibold';
         }
 
         function scheduleReprocess() {
@@ -476,39 +504,39 @@
             els.statOrig.textContent = formatBytes(totalOrig);
             els.statNew.textContent = formatBytes(totalNew);
             els.statSaved.textContent = diffPct >= 0 ? `-${diffPct.toFixed(1)}%` : `+${Math.abs(diffPct).toFixed(1)}%`;
-            els.statSaved.className = `font-mono font-bold ml-1 ${diffPct >= 0 ? 'text-emerald-400' : 'text-amber-400'}`;
+            els.statSaved.className = `font-mono font-bold ml-1 ${diffPct >= 0 ? 'text-[#FFC93C]' : 'text-[#D9DADC]'}`;
 
             els.imageGrid.innerHTML = state.items.map(item => {
                 const saved = ((item.file.size - item.outBlob.size) / item.file.size) * 100;
                 const savedBadge = saved >= 0
-                    ? `<span class="text-emerald-400 font-semibold">-${saved.toFixed(1)}%</span>`
-                    : `<span class="text-amber-400 font-semibold">+${Math.abs(saved).toFixed(1)}%</span>`;
+                    ? `<span class="bg-[#FFC93C]/15 text-[#FFC93C] px-2 py-0.5 rounded font-bold">-${saved.toFixed(1)}%</span>`
+                    : `<span class="bg-[#383A40] text-[#D9DADC] px-2 py-0.5 rounded font-semibold">+${Math.abs(saved).toFixed(1)}%</span>`;
 
                 return `
-                    <article class="bg-slate-900/80 border border-slate-800 rounded-xl overflow-hidden flex flex-col">
-                        <div class="h-44 checkerboard relative flex items-center justify-center overflow-hidden border-b border-slate-800">
+                    <article class="bg-[#232529] border border-[#383A40] rounded-xl overflow-hidden flex flex-col">
+                        <div class="h-44 checkerboard relative flex items-center justify-center overflow-hidden border-b border-[#383A40]">
                             <img src="${item.outUrl}" alt="${item.outName}" class="max-h-full max-w-full object-contain" />
-                            <span class="absolute top-2.5 right-2.5 bg-slate-950/85 border border-slate-700 text-[11px] font-mono text-slate-200 px-2 py-0.5 rounded">
+                            <span class="absolute top-2.5 right-2.5 bg-[#1E2024]/90 border border-[#383A40] text-[11px] font-mono text-[#D9DADC] px-2 py-0.5 rounded">
                                 ${item.outWidth}x${item.outHeight}
                             </span>
                         </div>
                         <div class="p-4 flex-1 flex flex-col justify-between space-y-3">
                             <div>
-                                <h3 class="text-sm font-semibold text-white truncate" title="${item.outName}">${item.outName}</h3>
-                                <div class="flex items-center justify-between text-xs font-mono text-slate-400 mt-1.5">
-                                    <span>${formatBytes(item.file.size)} &rarr; <strong class="text-slate-100">${formatBytes(item.outBlob.size)}</strong></span>
+                                <h3 class="text-sm font-bold text-white truncate" title="${item.outName}">${item.outName}</h3>
+                                <div class="flex items-center justify-between text-xs font-mono text-[#94969C] mt-1.5">
+                                    <span>${formatBytes(item.file.size)} &rarr; <strong class="text-white">${formatBytes(item.outBlob.size)}</strong></span>
                                     ${savedBadge}
                                 </div>
-                                ${item.engineNote ? `<p class="text-[11px] font-mono text-indigo-400 mt-1">${item.engineNote}</p>` : ''}
+                                ${item.engineNote ? `<p class="text-[11px] font-mono text-[#94969C] mt-1.5">${item.engineNote}</p>` : ''}
                             </div>
-                            <div class="flex items-center gap-2 pt-2 border-t border-slate-800">
-                                <button data-action="inspect" data-id="${item.id}" class="flex-1 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 transition-colors">
+                            <div class="flex items-center gap-2 pt-2.5 border-t border-[#383A40]">
+                                <button data-action="inspect" data-id="${item.id}" class="flex-1 px-3 py-1.5 rounded-lg bg-[#2B2D31] hover:bg-[#383A40] border border-[#383A40] text-xs font-semibold text-[#D9DADC] transition-colors">
                                     Inspect
                                 </button>
-                                <button data-action="download" data-id="${item.id}" class="flex-1 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white transition-colors">
+                                <button data-action="download" data-id="${item.id}" class="flex-1 px-3 py-1.5 rounded-lg bg-[#FFC93C] hover:bg-[#FFD566] text-xs font-bold text-[#2B2D31] transition-colors">
                                     Download
                                 </button>
-                                <button data-action="remove" data-id="${item.id}" class="px-2.5 py-1.5 rounded-lg bg-slate-950 hover:bg-rose-950/60 border border-slate-800 text-xs font-medium text-rose-400 transition-colors" title="Remove">
+                                <button data-action="remove" data-id="${item.id}" class="px-2.5 py-1.5 rounded-lg bg-[#1E2024] hover:bg-[#383A40] border border-[#383A40] text-xs font-medium text-[#94969C] hover:text-white transition-colors" title="Remove">
                                     X
                                 </button>
                             </div>
@@ -562,14 +590,14 @@
         ['dragenter', 'dragover'].forEach(evt => {
             els.dropZone.addEventListener(evt, (e) => {
                 e.preventDefault();
-                els.dropZone.classList.add('border-indigo-500', 'bg-indigo-950/20');
+                els.dropZone.classList.add('border-[#FFC93C]', 'bg-[#FFC93C]/5');
             });
         });
 
         ['dragleave', 'drop'].forEach(evt => {
             els.dropZone.addEventListener(evt, (e) => {
                 e.preventDefault();
-                els.dropZone.classList.remove('border-indigo-500', 'bg-indigo-950/20');
+                els.dropZone.classList.remove('border-[#FFC93C]', 'bg-[#FFC93C]/5');
             });
         });
 
